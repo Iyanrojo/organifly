@@ -160,7 +160,8 @@
   };
 
   /* ---------- Importar / exportar (#copia) ---------- */
-  const COLLS = ["items","projects","resources","articles","groups","sessions","invoices","expenses","payments","plans","settings","shopping","notes","classlinks","dreams","meetings","sport","giftpeople"];
+  const COLLS = ["items","projects","resources","articles","groups","sessions","invoices","expenses","payments","plans","settings","shopping","notes","classlinks","dreams","meetings","sport","giftpeople",
+    "lessonplans","homework","favexercises","syllabus","budgets","spend","posts","birthdays","people","dayplans","entries","spaces","surf"];
   async function exportAll(){
     const db = await window.claude.use("db"), out = {};
     for (const c of COLLS){
