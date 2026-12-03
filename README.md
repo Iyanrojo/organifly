@@ -29,7 +29,13 @@ Organizador personal: tareas, proyectos, calendario, clases, facturas, finanzas,
 6. **Configuración del proyecto → Tus apps → App web:** copia el bloque `firebaseConfig` en `firebase-config.js` como `window.ORGANIFLY_FIREBASE = { … }`.
 7. **Google Calendar:** en [Google Cloud Console](https://console.cloud.google.com) (mismo proyecto que Firebase) → *APIs y servicios* → activa **Google Calendar API**. En *Pantalla de consentimiento OAuth* añade el permiso `…/auth/calendar.events`. Mientras la app no esté verificada por Google, añade tu Gmail como usuario de prueba.
 
-## Actualizar la app desde el artefacto de Claude
+## Cómo se trabaja
+
+1. Cambios en `app/index.html` → prueba en local (`python3 -m http.server`, abre `/app/`) → commit a `main`.
+2. Cloudflare Pages publica `main` automáticamente.
+3. Para que el artefacto de Claude tenga lo mismo: `python3 tools/to_artifact.py organifly.html` y se publica ese archivo.
+
+## Volcar desde el artefacto (solo si hiciera falta)
 
 Mientras se siga trabajando también en el artefacto, se vuelca con:
 
