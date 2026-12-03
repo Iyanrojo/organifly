@@ -29,6 +29,16 @@ Organizador personal: tareas, proyectos, calendario, clases, facturas, finanzas,
 6. **Configuración del proyecto → Tus apps → App web:** copia el bloque `firebaseConfig` en `firebase-config.js` como `window.ORGANIFLY_FIREBASE = { … }`.
 7. **Google Calendar:** en [Google Cloud Console](https://console.cloud.google.com) (mismo proyecto que Firebase) → *APIs y servicios* → activa **Google Calendar API**. En *Pantalla de consentimiento OAuth* añade el permiso `…/auth/calendar.events`. Mientras la app no esté verificada por Google, añade tu Gmail como usuario de prueba.
 
+## Actualizar la app desde el artefacto de Claude
+
+Mientras se siga trabajando también en el artefacto, se vuelca con:
+
+```
+python3 tools/build_app.py ruta/al/artefacto.html
+```
+
+El script cambia la cabecera (Firebase + `adapter.js`), quita del código los datos personales (facturación, equipo, calendario de la academia, logo: en la web se leen de `settings/…` de cada persona) y se para si queda algo que parezca un NIF, un IBAN, un correo personal, un teléfono o un id de calendario.
+
 ## Pasar tus datos desde Claude
 
 En la barra lateral de la app → **Copia de seguridad** → *Importar copia…* y elige el `.json` exportado del artefacto. *Descargar copia* hace lo contrario.
@@ -40,7 +50,8 @@ En la barra lateral de la app → **Copia de seguridad** → *Importar copia…*
 
 ## Pendiente
 
-- **IA** (actas de reunión, ejercicios, etiquetas de sueños): en Claude usa `sample`; fuera de Claude hace falta una función de servidor (p. ej. Cloudflare Worker con la API de Claude). Mientras tanto la app usa sus alternativas sin IA.
+- **Gmail** (deberes por correo, gastos leídos del correo): en Claude va por el conector; fuera hace falta pedir el permiso de Gmail en el login de Google y un `gmailShim` en `adapter.js`.
+- **IA** (clases, deberes, actas de reunión, ejercicios, itinerarios, gastos, etiquetas de sueños): en Claude usa `sample`; fuera de Claude hace falta una función de servidor (p. ej. Cloudflare Worker con la API de Claude). Mientras tanto la app usa sus alternativas sin IA.
 - **Generalizar para cualquier persona:** algunos módulos aún están pensados para Iyán (proyecto «Nueva Vida», academia «DB5», alumnos online, plantillas de factura). Datos de facturación (`settings/invoicing`: `issuer`, `payers`, `logo`) y equipo (`settings/team.members`) ya se leen de la base de datos.
 - Ajustes dentro de la app para editar datos fiscales, clientes y equipo.
 - Política de privacidad, términos y verificación de la app OAuth de Google.
