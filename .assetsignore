@@ -1,0 +1,9 @@
+.git
+.github
+tools
+wrangler.jsonc
+.assetsignore
+CLAUDE.md
+README.md
+firestore.rules
+*.py

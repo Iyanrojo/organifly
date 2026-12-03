@@ -1,0 +1,12 @@
+{
+  // Organifly en Cloudflare Workers (recursos estáticos, sin build).
+  // workers_dev publica la dirección https://organifly.<tu-subdominio>.workers.dev
+  "name": "organifly",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}
