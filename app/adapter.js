@@ -54,11 +54,29 @@
   }
 
   /* ---------- db ---------- */
+  // Firestore no admite listas dentro de listas: se guardan como {__arr: […]} y se deshacen al leer.
+  const enc = v => Array.isArray(v) ? v.map(x => Array.isArray(x) ? {__arr: enc(x)} : enc(x))
+    : v && typeof v === "object" && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) : v;
+  const dec = v => Array.isArray(v) ? v.map(dec)
+    : v && typeof v === "object" ? (Object.keys(v).length === 1 && Array.isArray(v.__arr) ? dec(v.__arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v;
+  const wrapSnap = d => ({id: d.id, exists: d.exists, metadata: d.metadata, data: () => { const x = d.data(); return x == null ? x : dec(x); }});
   function firestoreDb(uid){
     const base = fb.fs.collection("users").doc(uid);
+    const docRef = r => ({
+      id: r.id,
+      set: (d, o) => r.set(enc(d), o),
+      update: d => r.update(enc(d)),
+      delete: () => r.delete(),
+      get: () => r.get().then(wrapSnap),
+      onSnapshot: (f, e) => r.onSnapshot(s => f(wrapSnap(s)), e)
+    });
+    const colRef = c => ({
+      doc: id => docRef(c.doc(id)),
+      onSnapshot: (f, e) => c.onSnapshot(s => f({metadata: s.metadata, docs: s.docs.map(wrapSnap), docChanges: () => s.docChanges()}), e)
+    });
     return {
-      collection: name => base.collection(name),
-      doc: path => { const [c, id] = path.split("/"); return base.collection(c).doc(id); }
+      collection: name => colRef(base.collection(name)),
+      doc: path => { const [c, id] = path.split("/"); return docRef(base.collection(c).doc(id)); }
     };
   }
   function localDb(){
