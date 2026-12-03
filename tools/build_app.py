@@ -34,8 +34,8 @@ let PAYERS = {
 };
 let INV_LOGO = null;
 '''
-LISTENERS = '''  db.doc("settings/invoicing").onSnapshot(d => { const x = d.exists ? d.data() : null; if (!x) return; if (Array.isArray(x.issuer)) ISSUER = x.issuer; if (x.payers) PAYERS = x.payers; if (x.logo) INV_LOGO = x.logo; if (view === "facturas") renderList(); }, () => {});
-  db.doc("settings/team").onSnapshot(d => { const x = d.exists ? d.data() : null; TEAM = (x && Array.isArray(x.members)) ? x.members : []; WHO_OPTS = TEAM.length ? [...TEAM.map(t => t[0]), "Todo el equipo"] : []; $("team").previousElementSibling.hidden = !TEAM.length; renderSide(); }, () => {});
+LISTENERS = '''  db.doc("settings/invoicing").onSnapshot(d => { const x = d.exists ? d.data() : null; if (!x) return; if (Array.isArray(x.issuer)) ISSUER = x.issuer.map(r => Array.isArray(r) ? r : [r.k, r.v, r.v2].filter(v => v != null && v !== "")); if (x.payers) PAYERS = x.payers; if (x.logo) INV_LOGO = x.logo; if (view === "facturas") renderList(); }, () => {});
+  db.doc("settings/team").onSnapshot(d => { const x = d.exists ? d.data() : null; TEAM = (x && Array.isArray(x.members)) ? x.members.map(t => Array.isArray(t) ? t : [t.name, t.color || "violet", t.role || ""]) : []; WHO_OPTS = TEAM.length ? [...TEAM.map(t => t[0]), "Todo el equipo"] : []; $("team").previousElementSibling.hidden = !TEAM.length; renderSide(); }, () => {});
 '''
 
 def sub(s, old, new, count=1, regex=False):
