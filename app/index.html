@@ -107,6 +107,13 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .sec-chev svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s}
 .sec-head.collapsed .sec-chev svg{transform:rotate(0deg)}
 .sec-head.collapsed{opacity:.92}
+.done-month{margin-top:26px}
+.done-month:first-of-type{margin-top:4px}
+.done-month .sec-head.big{--accent:var(--done)}
+.done-proj{margin:10px 0 0 14px}
+.dp-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.done-month .sec-head.big .n{white-space:nowrap}
+@media (max-width:560px){.done-proj{margin-left:4px}.done-month .sec-head.big h2{font-size:16.5px}}
 .sec-head.big .n.warn{background:color-mix(in srgb,var(--hot) 12%,var(--bg));color:var(--hot)}
 .sec-ic{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:0 0 auto}
 .sec-ic svg{width:18px;height:18px}
@@ -7044,8 +7051,32 @@ function renderList(){
     }
     for (const [k, rows] of groups) body.append(h("section",{class:"section"}, h("div",{class:"sec-head"}, h("h2",null,k), h("span",{class:"n"}, rows.length)), rows.map(([id,i]) => taskRow(id,i,{showList:true}))));
   } else if (view === "hechas"){
+    // Completadas: agrupadas por mes (fecha en que se cerraron) y, dentro de cada mes, por proyecto
     const rows = done.sort((a,b) => (b[1].doneAt||"") < (a[1].doneAt||"") ? -1 : 1);
-    if (rows.length) body.append(h("section",{class:"section"}, rows.map(([id,i]) => taskRow(id,i,{showList:true}))));
+    const mKey = i => { if (!i.doneAt) return ""; const d = new Date(i.doneAt); return isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+    const months = new Map();
+    for (const r of rows){ const k = mKey(r[1]); if (!months.has(k)) months.set(k, []); months.get(k).push(r); }
+    const keys = [...months.keys()].filter(Boolean).sort().reverse(); if (months.has("")) keys.push("");
+    const order = projList().map(([id]) => id);
+    const curM = mKey({doneAt: new Date().toISOString()});
+    for (const k of keys){
+      const list = months.get(k), ck = "hechas::" + (k || "sin-fecha"), isCol = collapsed.has(ck);
+      const label = k ? (k === curM ? "Este mes · " : "") + new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"}).format(new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1)) : "Sin fecha de cierre";
+      const toggle = () => { if (collapsed.has(ck)) collapsed.delete(ck); else collapsed.add(ck); try { localStorage.setItem("ml-collapsed", JSON.stringify([...collapsed])); } catch(e){} renderList(); };
+      body.append(h("section",{class:"section done-month"},
+        h("div",{class:"sec-head big" + (isCol ? " collapsed" : ""),role:"button",tabindex:"0","aria-expanded":String(!isCol),onclick:toggle,onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } }},
+          h("span",{class:"sec-chev",html:ICON.chev}), h("h2",null, label.charAt(0).toUpperCase() + label.slice(1)), h("span",{class:"n"}, plu(list.length, "hecha", "hechas")))));
+      if (isCol) continue;
+      const byP = new Map();
+      for (const r of list){ const pid = projOf(r[1]); if (!byP.has(pid)) byP.set(pid, []); byP.get(pid).push(r); }
+      const pids = [...byP.keys()].sort((a,b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || pName(a).localeCompare(pName(b), "es"); });
+      for (const pid of pids){
+        const pr = byP.get(pid);
+        body.append(h("section",{class:"section done-proj",style:"--accent:" + pColor(pid)},
+          h("div",{class:"sec-head"}, h("i",{class:"dp-dot"}), h("h2",null, pName(pid)), h("span",{class:"n"}, pr.length)),
+          pr.map(([id,i]) => taskRow(id,i,{}))));
+      }
+    }
   } else {
     const rows = open.sort(sortOpen);
     if (rows.length) body.append(h("section",{class:"section"}, rows.map(([id,i]) => taskRow(id,i,{showList:true}))));
