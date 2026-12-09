@@ -6205,11 +6205,26 @@ const QUOTES = [
 let todayEvents = null, todayEvKey = "";
 function loadTodayEvents(){
   const k = today(); if (!mcp || todayEvKey === k) return; todayEvKey = k;
-  mcp.callTool(GS, "list_events", {startTime: k + "T00:00:00", endTime: k + "T23:59:00", pageSize: 50}, {cache:{staleTime:300000, gcTime:3600000}})
+  mcp.callTool(GS, "list_events", {startTime: k + "T00:00:00", endTime: k + "T23:59:00", pageSize: 50}, {cache:{staleTime:30000, gcTime:3600000}})
     .then(r => { todayEvents = normEvents(payloadEvents(r)).filter(e => e.date === k); })
     .catch(() => { todayEvents = []; })
     .finally(() => { if (view === "hoy") renderList(); });
 }
+/* Google Calendar al día: vuelve a pedir los eventos al volver a la pestaña y cada 2 minutos con la app abierta */
+let calRefreshAt = 0;
+function refreshCalendar(force){
+  if (!mcp) return;
+  const now = Date.now(); if (!force && now - calRefreshAt < 45000) return; calRefreshAt = now;
+  const p = mcp.invalidate ? mcp.invalidate(GS, "list_events").catch(() => {}) : Promise.resolve();
+  p.then(() => {
+    todayEvKey = "";
+    if (view === "hoy") loadTodayEvents();
+    if (view === "calendario"){ if (gWatch){ gWatch(); gWatch = null; } gKey = ""; ensureGoogle(); }
+  });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshCalendar(); });
+window.addEventListener("focus", () => refreshCalendar());
+setInterval(() => { if (document.visibilityState === "visible") refreshCalendar(true); }, 120000);
 /* ===== Plan del día (horario por horas en Hoy) ===== */
 let dayPlans = new Map(), dpcol = null, dpDrag = null, dpScroll = null, dpAgenda = [], dpMinuteSeen = -1, dpAudio = null;
 const dpNotified = new Set();
@@ -7160,7 +7175,7 @@ function ensureGoogle(){
     if (ev.type === "data"){ gEvents = normEvents(payloadEvents(ev.result)); gState = "ok"; gStored = (ev.result.cache && ev.result.cache.storedAt) || Date.now(); }
     else { const c = ev.error && ev.error.code; if (DENIED.includes(c)) gEvents = []; gState = c || "upstream_error"; }
     if (view === "calendario") renderList();
-  }, {refetchInterval: 300000, cache:{staleTime:60000, gcTime:600000}});
+  }, {refetchInterval: 120000, cache:{staleTime:30000, gcTime:600000}});
 }
 async function allowGoogle(){
   try { const r = await mcp.callTool(GS, "list_events", gInput()); gEvents = normEvents(payloadEvents(r)); gState = "ok"; gStored = Date.now(); }
@@ -7207,7 +7222,8 @@ function renderCalendar(body){
   // barra
   let gs;
   if (!mcp) gs = h("div",{class:"gstatus"}, "Google Calendar se ve al abrir Organifly con tu cuenta de Claude.");
-  else if (gState === "ok") gs = h("div",{class:"gstatus"}, h("span",{class:"dot"}), "Google Calendar conectado" + (gStored ? " · " + new Date(gStored).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}) : ""));
+  else if (gState === "ok") gs = h("div",{class:"gstatus"}, h("span",{class:"dot"}), "Google Calendar conectado" + (gStored ? " · " + new Date(gStored).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}) : ""),
+    h("button",{type:"button",title:"Volver a leer Google Calendar","aria-label":"Actualizar Google Calendar",onclick:e => { e.currentTarget.textContent = "Actualizando…"; refreshCalendar(true); }}, "↻ Actualizar"));
   else if (gState === "loading" || gState === "idle") gs = h("div",{class:"gstatus"}, "Leyendo Google Calendar…");
   else gs = h("div",{class:"gstatus err"}, gMsg(gState),
     (gState === "approval_required" || gState === "not_in_manifest") ? h("button",{type:"button",onclick:allowGoogle},"Permitir") : null,
