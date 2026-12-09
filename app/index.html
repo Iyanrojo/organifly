@@ -147,6 +147,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .badge.doing{color:var(--doing)}
 .badge .d{width:6px;height:6px;border-radius:50%;background:currentColor}
 .listtag{display:inline-flex;align-items:center;gap:5px}
+.sectag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg));border-radius:999px;padding:1px 8px 1px 6px}
+.sectag svg{width:12px;height:12px}
 .listtag i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .phases{display:inline-flex;gap:2px;align-items:center}
 .phases i{width:14px;height:4px;border-radius:2px;background:var(--line);display:inline-block}
@@ -2773,6 +2775,7 @@ function taskRow(id, i, opts){
   const late = i.status !== "hecho" && i.due && i.due < t;
   const isToday = i.due === t;
   const meta = [];
+  if (opts.secTag && secOf(i)) meta.push(h("span",{class:"sectag"}, h("span",{html:SEC_ICON[secOf(i)] || SEC_ICON._,style:"display:contents"}), secOf(i)));
   if (opts.showList) meta.push(h("span",{class:"listtag"}, h("i",{style:"background:"+pColor(projOf(i))}), pName(projOf(i)) + " · " + secOf(i)));
   { const bits = [];
     if (i.status === "en_curso") bits.push("En curso");
@@ -7031,6 +7034,22 @@ function renderList(){
       $("addSection").value = cur;
       return;
     }
+    // «Todo»: todas las tareas juntas, ordenadas por lo que importa (en curso, ★, prioridad, fecha); el apartado va en una etiqueta
+    const byTask = (a, b) => {
+      const so = {en_curso:0, pendiente:1, validacion:2}, x = a[1], y = b[1];
+      if (x.status !== y.status) return (so[x.status] ?? 1) - (so[y.status] ?? 1);
+      if (!!x.star !== !!y.star) return x.star ? -1 : 1;
+      const po = {alta:0, media:1, baja:2}, pa = po[x.priority] ?? 1, pb = po[y.priority] ?? 1;
+      if (pa !== pb) return pa - pb;
+      const da = x.doOn || x.due || "9", db = y.doOn || y.due || "9"; if (da !== db) return da < db ? -1 : 1;
+      return (x.createdAt || "") < (y.createdAt || "") ? -1 : 1;
+    };
+    const taskSecs = secs.filter(s => s !== "Suscripciones" && s !== "Contenido" && s !== "Reuniones");
+    const all = open.filter(([,i]) => taskSecs.includes(secOf(i)) || !secs.includes(secOf(i)));
+    const vRows = all.filter(([,i]) => i.status === "validacion").sort(byTask), rows = all.filter(([,i]) => i.status !== "validacion").sort(byTask);
+    if (vRows.length) body.append(h("section",{class:"section vsec"}, h("div",{class:"sec-head"}, h("span",{class:"vsec-ic",html:VALID_SVG}), h("h2",null,"En validación"), h("span",{class:"n"}, vRows.length)), vRows.map(([id,i]) => taskRow(id,i,{secTag:true}))));
+    body.append(h("section",{class:"section all-tasks"}, rows.length ? rows.map(([id,i]) => taskRow(id,i,{secTag:true})) : h("div",{class:"empty-state"}, h("b",null,"Nada pendiente"), h("span",null,"Añade una tarea abajo."))));
+    return;
   }
   if (isProj){
     const vRows = open.filter(([,i]) => i.status === "validacion").sort(sortOpen);
