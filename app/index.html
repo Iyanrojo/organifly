@@ -380,6 +380,7 @@ form.busy{opacity:.6;pointer-events:none}
 .tp-links a:hover{border-color:var(--accent)}
 .tp-empty{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:18px;border:1px dashed var(--line);border-radius:12px}
 .hw-sheet{width:min(820px,100%);--cc:var(--accent)}
+.hw-guide{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;display:grid;gap:8px}.hw-guide-t{font-size:12px;font-weight:600;color:var(--muted)}.hw-guide-in{width:100%;resize:vertical;font:inherit;box-sizing:border-box}
 .hw-field{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--muted);font-weight:700}
 .hw-field input{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);background:var(--bg);min-width:0}
 .hw-body{min-height:300px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
@@ -3223,7 +3224,7 @@ function hwDot(gid){
   return h("span",{class:"hw-dot " + (ok ? "ok" : "no"),title:tx,role:"img","aria-label":tx,html:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="14" height="10.5" rx="1.8"/><path d="m3.6 6 6.4 5 6.4-5"/></svg>'});
 }
 function hwPlain(html){ return richText(html); }
-async function writeHomework(gid, date, btn, avoid){
+async function writeHomework(gid, date, btn, avoid, guide){
   if (!sample){ toast("Claude isn't available here."); return null; }
   const g = groups.get(gid); const lang = g.lang && /franc/i.test(g.lang) ? "French" : "English";
   const sess = groupSessions(gid).filter(([,x]) => x.status === "saved" && x.kind !== "exercises").slice(0, 2).map(([,x]) => ({date: x.date, ...stripRichObj(x.summary || {})}));
@@ -3244,6 +3245,7 @@ Add a final line in <i>italics</i>: "Links: [site name(s)]" so Iyán can quickly
 Last classes: ${JSON.stringify(sess).slice(0, 4000)}
 Planned homework ideas: ${JSON.stringify(planHw).slice(0, 2000)}
 Iyán's previous emails (style reference): ${JSON.stringify(examples)}
+${guide && guide.trim() ? "IYÁN'S INSTRUCTIONS FOR THIS EMAIL — follow them, they take priority over the defaults above (level, length, links, type of tasks): «" + guide.trim().slice(0, 800) + "». If they include a URL, build the homework around that video/article: use that exact link as the main link and base the questions and tasks on it (you cannot open it, so rely on its title/topic and what Iyán says; do not invent specific details from inside it)." : ""}
 ${avoid ? "Iyán did NOT like this previous version, so write a DIFFERENT option: another article/video/podcast (different link) and different questions and tasks, still connected to what the students saw in the last class and the same level. Previous version to avoid: " + richText(avoid).slice(0, 2500) : ""}
 Return ONLY JSON: {"html":"email body as simple HTML using <br>, <b>, <i>, <ol><li>, <ul><li> and <a href=\\"https://…\\">text</a>"}`;
   let r = null;
@@ -3253,7 +3255,8 @@ Return ONLY JSON: {"html":"email body as simple HTML using <br>, <b>, <i>, <ol><
   return cleanRich(String(r.html));
 }
 function openHomework(gid, date){
-  let sentSrc = null;
+  let sentSrc = null, hwGuide = "";
+  const hwQuick = new Set(), guideText = () => [...hwQuick, hwGuide.trim()].filter(Boolean).join(" ");
   const g = groups.get(gid); if (!g) return;
   date = date || lastClassDate(gid);
   const id = lpId(gid, date);
@@ -3330,12 +3333,21 @@ function openHomework(gid, date){
       h("label",{class:"hw-field"}, "To", toIn),
       h("label",{class:"hw-field"}, "Subject", subIn),
       h("label",{class:"hw-check"}, thr, g.mailThreadId ? "Reply in the usual thread (" + (g.mailSubject || "previous emails") + ")" : "New thread (no previous thread saved for this group)"),
-      sentSrc && sentSrc.done === gid ? h("div",{class:"hwm-ask"}, h("b",null, "✓ Sent to " + g.name + ". Send the same email to other groups?"), h("button",{class:"btn2 primary",type:"button",onclick:() => hwStartMulti(sentSrc)}, "Choose groups")) : null,
+      sentSrc && sentSrc.done === gid ? h("div",{class:"hwm-ask"}, h("b",null, "✓ Sent to " + g.name + ". Send the same email to other groups?"), h("button",{class:"btn2 primary",type:"button",onclick:() => hwStartMulti(sentSrc)}, "Choose groups")) : "",
       docBar(), body, linksBox,
+      x.status !== "sent" ? (() => {
+        const gIn = h("textarea",{class:"inv-in hw-guide-in",rows:"2",maxlength:"800",placeholder:"Indicaciones para Claude (opcional): más sencillo, más corto, centrado en el pasado simple, hazlos a partir de este vídeo https://…","aria-label":"Indicaciones para Claude"});
+        gIn.value = hwGuide; gIn.addEventListener("input", () => { hwGuide = gIn.value; });
+        const QUICK = [["Más sencillo","Make it simpler: easier language, shorter text, fewer and more guided tasks."],["Más corto","Make it shorter: one link and 3–4 short tasks."],["Más reto","Make it more challenging for the group."],["Más hablar","Focus on speaking: tasks to prepare to talk about it in the next class."],["Más gramática","Add more practice of the grammar seen in the last class."],["Más vocabulario","Focus on the vocabulary of the last class."]];
+        const chips = h("div",{class:"tp-chips"}, QUICK.map(([lab, txt]) => h("button",{class:"tp-tchip" + (hwQuick.has(txt) ? " on" : ""),type:"button","aria-pressed":String(hwQuick.has(txt)),onclick:e => {
+          const on = hwQuick.has(txt); if (on) hwQuick.delete(txt); else hwQuick.add(txt);
+          e.currentTarget.classList.toggle("on", !on); e.currentTarget.setAttribute("aria-pressed", String(!on)); }}, lab)));
+        return h("div",{class:"hw-guide"}, h("div",{class:"hw-guide-t"}, "✦ Orienta a Claude"), chips, gIn);
+      })() : "",
       h("div",{class:"m-actions"},
         h("button",{class:"btn2",type:"button",title:"Send this same email to several groups at once",onclick:() => { const src = multiSrc(); if (!richText(src.html).trim()){ toast("The email is empty."); return; } hwStartMulti(src); if (hwMulti && x.status !== "sent") hwMulti.sel.add(gid); renderList(); }}, "✉ Several groups…"),
-        h("button",{class:"btn2",type:"button","data-label":"✦ Write with Claude",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget); if (html){ save({html, status: "draft"}); draw(); toast("Email ready — open the links to check them before sending"); } }}, "✦ Write with Claude"),
-        cur().html && cur().status !== "sent" ? h("button",{class:"btn2",type:"button","data-label":"↻ Another option",title:"Same last class, different article/video and tasks",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget, cur().html); if (html){ save({html, status: "draft"}); draw(); toast("New option ready"); } }}, "↻ Another option") : null,
+        h("button",{class:"btn2",type:"button","data-label":"✦ Write with Claude",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget, null, guideText()); if (html){ save({html, status: "draft"}); draw(); toast("Email ready — open the links to check them before sending"); } }}, "✦ Write with Claude"),
+        cur().html && cur().status !== "sent" ? h("button",{class:"btn2",type:"button","data-label":"↻ Another option",title:"Same last class, different article/video and tasks",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget, cur().html, guideText()); if (html){ save({html, status: "draft"}); draw(); toast("New option ready"); } }}, "↻ Another option") : null,
         h("button",{class:"btn2",type:"button",onclick:async () => { const lp = linksPlain(); toast((await copyText(hwPlain(cleanRich(body.innerHTML)) + (lp ? "\n\nLinks\n" + lp : ""))) ? "Copied" : "Couldn't copy."); }}, "Copy"),
         h("button",{class:"btn2",type:"button",onclick:async e => { const pl = payload(); if (!mcp){ toast("Gmail isn't connected in this view."); return; } e.currentTarget.disabled = true; try { await mcp.callTool("Gmail", "create_draft", pl); toast("Draft saved in Gmail ✓"); } catch(err){ toast("Couldn't create the draft."); } e.currentTarget.disabled = false; }}, "Save as Gmail draft"),
         sendBtn),
