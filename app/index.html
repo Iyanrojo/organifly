@@ -3223,7 +3223,7 @@ function hwDot(gid){
   return h("span",{class:"hw-dot " + (ok ? "ok" : "no"),title:tx,role:"img","aria-label":tx,html:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="14" height="10.5" rx="1.8"/><path d="m3.6 6 6.4 5 6.4-5"/></svg>'});
 }
 function hwPlain(html){ return richText(html); }
-async function writeHomework(gid, date, btn){
+async function writeHomework(gid, date, btn, avoid){
   if (!sample){ toast("Claude isn't available here."); return null; }
   const g = groups.get(gid); const lang = g.lang && /franc/i.test(g.lang) ? "French" : "English";
   const sess = groupSessions(gid).filter(([,x]) => x.status === "saved" && x.kind !== "exercises").slice(0, 2).map(([,x]) => ({date: x.date, ...stripRichObj(x.summary || {})}));
@@ -3237,14 +3237,18 @@ Write this week's homework email IN ${lang.toUpperCase()}, following EXACTLY the
 Connect it to what was done in class (recycle the grammar/vocabulary below). MANDATORY REVIEW: include a short section titled <b>Review of our last class</b> with something useful to revise what was actually seen in the last class (listed below): e.g. 6–8 sentences to complete or translate using that vocabulary and those phrases, or a short writing task that requires using at least 5 of them; give the Spanish gloss in italics for each item. The reading/video, if any, should also connect to that content or topic.
 ${(() => { const r = lastClassRecap(gid, shiftDate(dOf(date), 1)); if (!r) return ""; return "LAST CLASS CONTENT TO REVISE — " + (r.notesDate ? "board notes of " + r.notesDate + ": " + [r.vocab.length ? "vocabulary: " + r.vocab.join("; ") : "", r.phrases.length ? "phrases: " + r.phrases.join("; ") : "", r.corrections.length ? "corrections: " + r.corrections.join("; ") : "", r.notes ? "notes: " + r.notes : ""].filter(Boolean).join(" | ") : "") + (r.planDate ? " | lesson plan of " + r.planDate + (r.planTopic ? " (topic: " + r.planTopic + ")" : "") + (r.planVocab ? " — vocabulary: " + r.planVocab : "") + (r.planPhrases ? " — phrases: " + r.planPhrases : "") : ""); })().slice(0, 3500)}
 Videos must be SHORT (max 4 minutes, ideally 1–3).
-LINKS: use ONLY these verified links (pick the best one or two): ${JSON.stringify(links).slice(0, 2500)}. If none fits, don't invent URLs: write [ADD LINK: short description of the ideal 2–3 min video/article] in bold so Iyán can add it.
+LINKS — ALWAYS give at least one real, clickable link (never ask Iyán or the students to search, never write placeholders like [ADD LINK]). Order of preference:
+1) one of the links already used in these classes, if it fits what the students saw: ${JSON.stringify(links).slice(0, 2500)};
+2) otherwise a specific, well-known page you are confident exists and is stable, on the topic of the last class: ${lang === "French" ? "TV5MONDE Apprendre le français (apprendre.tv5monde.com), RFI «Journal en français facile» / «Le français facile avec RFI» (francaisfacile.rfi.fr), 1jour1actu, ARTE" : "BBC Learning English (6 Minute English, English at Work, The English We Speak — bbc.co.uk/learningenglish), British Council LearnEnglish (learnenglish.britishcouncil.org), TED-Ed or TED talks (ted.com), BBC News/Future articles, VOA Learning English"}. Prefer the exact episode/lesson page; if you are not sure of an exact URL, link the official section page of that series on that site (still a real page with the content), never a search page.
+Add a final line in <i>italics</i>: "Links: [site name(s)]" so Iyán can quickly check them.
 Last classes: ${JSON.stringify(sess).slice(0, 4000)}
 Planned homework ideas: ${JSON.stringify(planHw).slice(0, 2000)}
 Iyán's previous emails (style reference): ${JSON.stringify(examples)}
+${avoid ? "Iyán did NOT like this previous version, so write a DIFFERENT option: another article/video/podcast (different link) and different questions and tasks, still connected to what the students saw in the last class and the same level. Previous version to avoid: " + richText(avoid).slice(0, 2500) : ""}
 Return ONLY JSON: {"html":"email body as simple HTML using <br>, <b>, <i>, <ol><li>, <ul><li> and <a href=\\"https://…\\">text</a>"}`;
   let r = null;
   try { r = await Promise.race([sample.json(prompt, {cache: false, modelTier: "complex"}), new Promise(res => setTimeout(() => res(null), 150000))]); } catch(e){ r = null; }
-  if (btn){ btn.disabled = false; btn.textContent = "✦ Write with Claude"; }
+  if (btn){ btn.disabled = false; btn.textContent = btn.dataset.label || "✦ Write with Claude"; }
   if (!r || !r.html){ toast("Claude couldn't write the email. Try again."); return null; }
   return cleanRich(String(r.html));
 }
@@ -3330,7 +3334,8 @@ function openHomework(gid, date){
       docBar(), body, linksBox,
       h("div",{class:"m-actions"},
         h("button",{class:"btn2",type:"button",title:"Send this same email to several groups at once",onclick:() => { const src = multiSrc(); if (!richText(src.html).trim()){ toast("The email is empty."); return; } hwStartMulti(src); if (hwMulti && x.status !== "sent") hwMulti.sel.add(gid); renderList(); }}, "✉ Several groups…"),
-        h("button",{class:"btn2",type:"button",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget); if (html){ save({html, status: "draft"}); draw(); toast("Email ready — review it before sending"); } }}, "✦ Write with Claude"),
+        h("button",{class:"btn2",type:"button","data-label":"✦ Write with Claude",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget); if (html){ save({html, status: "draft"}); draw(); toast("Email ready — open the links to check them before sending"); } }}, "✦ Write with Claude"),
+        cur().html && cur().status !== "sent" ? h("button",{class:"btn2",type:"button","data-label":"↻ Another option",title:"Same last class, different article/video and tasks",onclick:async e => { const html = await writeHomework(gid, date, e.currentTarget, cur().html); if (html){ save({html, status: "draft"}); draw(); toast("New option ready"); } }}, "↻ Another option") : null,
         h("button",{class:"btn2",type:"button",onclick:async () => { const lp = linksPlain(); toast((await copyText(hwPlain(cleanRich(body.innerHTML)) + (lp ? "\n\nLinks\n" + lp : ""))) ? "Copied" : "Couldn't copy."); }}, "Copy"),
         h("button",{class:"btn2",type:"button",onclick:async e => { const pl = payload(); if (!mcp){ toast("Gmail isn't connected in this view."); return; } e.currentTarget.disabled = true; try { await mcp.callTool("Gmail", "create_draft", pl); toast("Draft saved in Gmail ✓"); } catch(err){ toast("Couldn't create the draft."); } e.currentTarget.disabled = false; }}, "Save as Gmail draft"),
         sendBtn),
@@ -3995,10 +4000,13 @@ async function aiLessonBlock(gid, date, idx, btn){
     ? `Create the final debate of the class${b.src ? ". Motion or topic requested by the teacher: «" + b.src + "»" : ""}${richText(b.content) ? " (improve this draft: " + richText(b.content).slice(0, 1500) + ")" : ""}. ${DEBATE_SPEC.replace("lang → Spanish", lang + " → Spanish")}`
     : kind === "exercise"
     ? `Create this exercise for the class, ready to use in class: "${src || richText(b.title)}". Include clear instructions, 6–12 items and the answer key at the end.`
-    : `Develop this lesson section into ready-to-use content: "${richText(b.title)}"${richText(b.content) ? ". Teacher's notes so far: " + richText(b.content).slice(0, 2500) : ""}.`;
+    : richText(b.content).trim().length > 80
+      ? `The teacher did NOT like the current version of the lesson section "${richText(b.title)}". Create a DIFFERENT alternative with the same purpose and timing: another activity type or approach (e.g. role-play instead of questions, a game, a gap-fill, a picture description, a mini-task), new examples and items. Current version to avoid: """${richText(b.content).slice(0, 2500)}"""`
+      : `Develop this lesson section into ready-to-use content: "${richText(b.title)}"${richText(b.content) ? ". Teacher's notes so far: " + richText(b.content).slice(0, 2500) : ""}.`;
   const prompt = `You are the assistant of Iyán, a ${lang} teacher for Spanish-speaking adults (company classes). Group «${g.name}»${g.company ? " (" + g.company + ")" : ""}. Lesson topic: ${richText(p.topic) || "(not set)"}. ${levelLine(level)}
 ${task}
-${/warm|intro|review/i.test(richText(b.title)) && kind !== "debate" ? recapPrompt(lastClassRecap(gid, date), lang) : ""}
+${kind !== "article" ? recapPrompt(lastClassRecap(gid, date), lang) + "\nWhatever you create must stay connected to what THIS group actually saw in its recent classes (vocabulary, grammar, topics above)." : ""}
+${sylPrompt(gid).split(". Make the Grammar")[0]}
 Write everything in ${lang} (Spanish only for translations or glosses). ${TRANSL_EN} ${PAIRS_EN} Return ONLY JSON: {"title":"short activity title","content":"full ready-to-use content; use line breaks; you may use <b> and <u> tags","mods":"1–3 short tips or modifications for the teacher"}`;
   if (btn){ btn.disabled = true; btn.classList.add("busy"); }
   let r = null;
