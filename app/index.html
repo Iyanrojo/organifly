@@ -732,16 +732,18 @@ form.busy{opacity:.6;pointer-events:none}
 .ov-bt{height:8px;border-radius:4px;background:var(--side);overflow:hidden} .ov-bt i{display:block;height:100%;border-radius:4px;background:var(--pc)}
 .ov-bar b{text-align:right;font-variant-numeric:tabular-nums}
 .ov-proj{margin-top:22px}
-.ov-month{display:flex;align-items:center;gap:8px;margin:12px 4px 4px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.ov-month span{font-weight:600;letter-spacing:0}
-.ov-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ov-sec{display:flex;align-items:center;gap:10px;margin:18px 4px 6px}
+.ov-sic{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent)} .ov-sic svg{width:17px;height:17px}
+.ov-sec h3{margin:0;font-size:15.5px;font-weight:700;color:var(--ink)}
+.ov-sn{font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg));border-radius:999px;padding:2px 9px}
+.ov-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-left:44px}
 .ov-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
 .ov-row:hover{background:var(--hover)} .ov-row[aria-current="true"]{background:var(--sel)}
 .ov-d{font-size:12px;color:var(--muted)}
 .ov-t{min-width:0;overflow-wrap:anywhere}
 .ov-star{display:inline-block;width:13px;height:13px;color:var(--star);margin-right:6px;vertical-align:-1px} .ov-star svg{width:13px;height:13px}
 .ov-s{font-size:12px;color:var(--muted);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row{grid-template-columns:46px minmax(0,1fr)}.ov-s{grid-column:2;max-width:none}.ov-bar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 28px}}
+@media (max-width:560px){.ov-list{margin-left:4px}.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row{grid-template-columns:46px minmax(0,1fr)}.ov-s{grid-column:2;max-width:none}.ov-bar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 28px}}
 .st-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .st-per{margin:0}
 .st-card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;background:var(--bg);scroll-margin-top:16px}
@@ -7022,6 +7024,25 @@ function ovData(){
 const ovMonths = list => { const m = new Map(); for (const e of list){ const k = ovDay(e[1]).slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
 const ovMonthLabel = k => k ? cap(ovFMon.format(new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1))) : "Sin fecha de cierre";
 
+/* Epígrafes del Overview: cada apartado (Vídeo, Comunicación…) con su icono; los hitos, con una banderita */
+const OV_HITO_IC = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17V3.5"/><path d="M5 4h9.5l-2 3.2 2 3.3H5"/></svg>';
+const ovSecIcon = (pid, s) => isHitoP(pid) ? OV_HITO_IC : (SEC_ICON[s] || SEC_ICON._);
+function ovSecs(pid, list){
+  const m = new Map();
+  for (const e of list){ const s = isHitoP(pid) ? "Hitos cumplidos" : secOf(e[1]); if (!m.has(s)) m.set(s, []); m.get(s).push(e); }
+  const ord = sectionsOf(pid);
+  return [...m.entries()].sort((a,b) => ((ord.indexOf(a[0]) + 1) || 999) - ((ord.indexOf(b[0]) + 1) || 999) || b[1].length - a[1].length);
+}
+const ovIconCache = new Map();
+function ovIconPng(svg, hex){
+  const k = hex + svg; if (ovIconCache.has(k)) return ovIconCache.get(k);
+  const pr = new Promise(res => { const img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 64; c.getContext("2d").drawImage(img, 0, 0, 64, 64); res(c.toDataURL("image/png")); } catch(e){ res(null); } };
+    img.onerror = () => res(null);
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/currentColor/g, hex).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" ')); });
+  ovIconCache.set(k, pr); return pr;
+}
+
 function renderOverview(body){
   const D = ovData();
   $("listTitle").textContent = "Overview";
@@ -7076,12 +7097,11 @@ function renderOverview(body){
         h("span",{class:"sec-chev",html:ICON.chev}), h("h2",null, pName(pid)), h("span",{class:"n"}, isHitoP(pid) ? plu(list.length, "hito", "hitos") : plu(list.length, "hecha", "hechas"))));
     body.append(sec);
     if (isCol) continue;
-    for (const [mk, ml] of ovMonths(list)){
-      sec.append(h("div",{class:"ov-month"}, ovMonthLabel(mk), h("span",null, ml.length)),
-        h("div",{class:"ov-list"}, ml.map(([id, i]) => h("button",{class:"ov-row",type:"button","aria-current":String(selected === id),onclick:() => { selected = id; render(); }},
+    for (const [sn, sl] of ovSecs(pid, list)){
+      sec.append(h("div",{class:"ov-sec"}, h("span",{class:"ov-sic",html:ovSecIcon(pid, sn)}), h("h3",null, sn), h("span",{class:"ov-sn"}, sl.length)),
+        h("div",{class:"ov-list"}, sl.map(([id, i]) => h("button",{class:"ov-row",type:"button","aria-current":String(selected === id),onclick:() => { selected = id; render(); }},
           h("span",{class:"ov-d mono"}, ovDate(i)),
-          h("span",{class:"ov-t"}, i.priority === "alta" ? h("span",{class:"ov-star",html:ICON.star.replace('<svg ','<svg fill="currentColor" '),"aria-label":"Importante"}) : null, i.title),
-          isHitoP(pid) ? null : h("span",{class:"ov-s"}, secOf(i))))));
+          h("span",{class:"ov-t"}, i.priority === "alta" ? h("span",{class:"ov-star",html:ICON.star.replace('<svg ','<svg fill="currentColor" '),"aria-label":"Importante"}) : null, i.title)))));
     }
   }
 }
@@ -7145,23 +7165,26 @@ async function ovPdf(D){
     font("Bold", 14, OV_PDF_COL.ink); txt(pName(pid), M + 12, y + 2);
     font("SemiBold", 9, pHex(pid)); txt(hito ? plu(list.length, "hito cumplido", "hitos cumplidos") : plu(list.length, "tarea completada", "tareas completadas"), W - M, y + 6, {align:"right"});
     y += 32;
-    for (const [mk, ml] of ovMonths(list)){
-      room(40);
-      font("Bold", 8.5, OV_PDF_COL.muted); txt(ovMonthLabel(mk).toUpperCase() + "  ·  " + ml.length, M, y, {charSpace: .8}); y += 15;
-      doc.setDrawColor(...rgb(OV_PDF_COL.line)); doc.setLineWidth(.6); doc.line(M, y, W - M, y); y += 6;
-      for (const [, i] of ml){
-        const imp = i.priority === "alta", tx = M + dateW + (imp ? 11 : 0);
-        font("Medium", 9.5); const lines = doc.splitTextToSize(String(i.title || ""), titleW - (imp ? 11 : 0));
+    const IN = 28, col = pHex(pid), tint = rgb(col).map(v => Math.round(255 - (255 - v) * .14));
+    for (const [sn, sl] of ovSecs(pid, list)){
+      room(50);
+      doc.setFillColor(...tint); doc.roundedRect(M, y, 20, 20, 5, 5, "F");
+      const png = await ovIconPng(ovSecIcon(pid, sn), col); if (png) doc.addImage(png, "PNG", M + 4, y + 4, 12, 12);
+      font("Bold", 11, OV_PDF_COL.ink); txt(sn, M + IN, y + 4); const nw = doc.getTextWidth(sn);
+      font("SemiBold", 9, col); txt(String(sl.length), M + IN + nw + 8, y + 5.5);
+      y += 28;
+      for (const [, i] of sl){
+        const imp = i.priority === "alta", tx = M + IN + dateW + (imp ? 11 : 0);
+        font("Medium", 9.5); const lines = doc.splitTextToSize(String(i.title || ""), CW - IN - dateW - 4 - (imp ? 11 : 0));
         const rh = Math.max(1, lines.length) * 12.5 + 8;
-        if (room(rh)){ font("Bold", 8, OV_PDF_COL.faint); txt(pName(pid) + " · " + ovMonthLabel(mk) + " (sigue)", M, y); y += 16; }
-        font("Regular", 8.5, OV_PDF_COL.muted); txt(ovDate(i), M, y + 1);
-        if (imp){ doc.setFillColor(...rgb(OV_PDF_COL.star)); doc.circle(M + dateW + 3, y + 5.5, 2.6, "F"); }
+        if (room(rh)){ font("Bold", 8, OV_PDF_COL.faint); txt(pName(pid) + " · " + sn + " (sigue)", M + IN, y); y += 16; }
+        font("Regular", 8.5, OV_PDF_COL.muted); txt(ovDate(i), M + IN, y + 1);
+        if (imp){ doc.setFillColor(...rgb(OV_PDF_COL.star)); doc.circle(M + IN + dateW + 3, y + 5.5, 2.6, "F"); }
         font("Medium", 9.5, OV_PDF_COL.ink); lines.forEach((ln, k) => txt(ln, tx, y + k * 12.5));
-        if (!hito){ font("Regular", 8, OV_PDF_COL.muted); txt(doc.splitTextToSize(secOf(i), secW)[0], W - M, y + 1, {align:"right"}); }
         y += rh - 4;
-        doc.setDrawColor(...rgb(OV_PDF_COL.line)); doc.setLineWidth(.4); doc.line(M + dateW, y, W - M, y); y += 5;
+        doc.setDrawColor(...rgb(OV_PDF_COL.line)); doc.setLineWidth(.4); doc.line(M + IN, y, W - M, y); y += 5;
       }
-      y += 10;
+      y += 12;
     }
     y += 10;
   }
