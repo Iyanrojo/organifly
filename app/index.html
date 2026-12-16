@@ -710,6 +710,38 @@ form.busy{opacity:.6;pointer-events:none}
 .mail-reply{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .sec-tabs .kit-tab svg{width:16px;height:16px}
 
+/* Overview */
+.ov-ctl{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.ov-lbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ov-lbl:not(:first-child){margin-top:6px}
+.ov-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ov-chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ov-chip:hover{background:var(--hover)}
+.ov-chip i{width:9px;height:9px;border-radius:3px;background:var(--pc)}
+.ov-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ov-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .ov-date{max-width:170px} .ov-dates span{color:var(--muted)}
+.ov-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ov-kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.ov-kpi::before{content:"";width:18px;height:4px;border-radius:2px;background:var(--sc);margin-bottom:6px}
+.ov-kpi b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ov-kpi span{font-size:12.5px;color:var(--muted)}
+.ov-bars{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.ov-bar{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 32px;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;text-align:left;font-size:13.5px}
+.ov-bar:hover{background:var(--hover)}
+.ov-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ov-bt{height:8px;border-radius:4px;background:var(--side);overflow:hidden} .ov-bt i{display:block;height:100%;border-radius:4px;background:var(--pc)}
+.ov-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.ov-proj{margin-top:22px}
+.ov-month{display:flex;align-items:center;gap:8px;margin:12px 4px 4px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ov-month span{font-weight:600;letter-spacing:0}
+.ov-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.ov-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.ov-row:hover{background:var(--hover)} .ov-row[aria-current="true"]{background:var(--sel)}
+.ov-d{font-size:12px;color:var(--muted)}
+.ov-t{min-width:0;overflow-wrap:anywhere}
+.ov-star{display:inline-block;width:13px;height:13px;color:var(--star);margin-right:6px;vertical-align:-1px} .ov-star svg{width:13px;height:13px}
+.ov-s{font-size:12px;color:var(--muted);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row{grid-template-columns:46px minmax(0,1fr)}.ov-s{grid-column:2;max-width:none}.ov-bar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 28px}}
 .st-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .st-per{margin:0}
 .st-card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;background:var(--bg);scroll-margin-top:16px}
@@ -1786,6 +1818,7 @@ const ROLE_SECTION = {video:"Vídeo", diseno:"Diseño", otro:"Gestión"};
 const ICON = {
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
   calendario:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3"/><circle cx="7" cy="12" r=".9" fill="currentColor"/><circle cx="10" cy="12" r=".9" fill="currentColor"/><circle cx="13" cy="12" r=".9" fill="currentColor"/></svg>',
+  overview:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><path d="m11.6 14.2 1.8 1.8 3.2-3.4"/></svg>',
   hoy:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3"/></svg>',
   curso:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" stroke="none"/></svg>',
   proximos:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3"/></svg>',
@@ -1803,7 +1836,7 @@ const ICON = {
   list:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h7"/></svg>'
 };
 const SMART = [
-  ["hoy","Hoy"],["calendario","Calendario"],["curso","En curso"],["proximos","Próximos"],["importantes","Importantes"],["todas","Todas"],["hechas","Completadas"]
+  ["overview","Overview"],["hoy","Hoy"],["calendario","Calendario"],["curso","En curso"],["proximos","Próximos"],["importantes","Importantes"],["todas","Todas"],["hechas","Completadas"]
 ];
 
 const $ = id => document.getElementById(id);
@@ -2715,7 +2748,7 @@ function uniExtras(...els){
 function renderSide(){
   $("smart").replaceChildren(...SMART.filter(([k]) => !["proximos","todas"].includes(k)).map(([k,l]) => {
     const ic = h("span",{html:ICON[k],style:"display:contents"});
-    return navBtn(k, l, ic, (k === "hechas" || k === "calendario") ? null : count(k));
+    return navBtn(k, l, ic, (k === "hechas" || k === "calendario" || k === "overview") ? null : count(k));
   }));
   uniExtras(
     navBtn("compras","Compras", h("span",{html:EX_ICON.compras,style:"display:contents"}), [...shopping.values()].filter(x => !x.done && !x.giftFor).length || null),
@@ -6945,6 +6978,200 @@ function ring(done, total){
   return s;
 }
 
+/* ===== Overview: lo hecho por franja de tiempo y proyecto(s), con informe en PDF ===== */
+const OV_PERIODS = [["semana","Esta semana"],["mes","Este mes"],["mes-ant","Mes anterior"],["2m","Este mes y el anterior"],["3m","Últimos 3 meses"],["anio","Este año"],["todo","Todo"],["custom","Fechas…"]];
+let ovState = {per:"2m", from:"", to:"", projs:[]};
+try { const s = JSON.parse(localStorage.getItem("ml-overview") || "null"); if (s && typeof s === "object") ovState = {...ovState, ...s, projs: Array.isArray(s.projs) ? s.projs : []}; } catch(e){}
+const ovSave = () => { try { localStorage.setItem("ml-overview", JSON.stringify(ovState)); } catch(e){} };
+const isHitoP = pid => pid === "hitos" || uniKind(pid, projects.get(pid)) === "brujula";
+const fDMY = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric"});
+const fMon = new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"});
+const fDM = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short"});
+const ovDate = i => i.doneAt ? fDM.format(new Date(i.doneAt)).replace(/\./g, "") : "—";
+function ovRange(){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  switch (ovState.per){
+    case "semana": { const s = addDays(d, -((d.getDay() + 6) % 7)); return {from: iso(s), to: iso(addDays(s, 6))}; }
+    case "mes": return {from: iso(new Date(y, m, 1)), to: iso(new Date(y, m + 1, 0))};
+    case "mes-ant": return {from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m, 0))};
+    case "2m": return {from: iso(new Date(y, m - 1, 1)), to: iso(new Date(y, m + 1, 0))};
+    case "3m": return {from: iso(new Date(y, m - 2, 1)), to: iso(new Date(y, m + 1, 0))};
+    case "anio": return {from: y + "-01-01", to: y + "-12-31"};
+    case "custom": { let f = ovState.from || iso(new Date(y, m, 1)), t = ovState.to || today(); if (f > t) [f, t] = [t, f]; return {from: f, to: t}; }
+    default: return {from: "", to: ""};
+  }
+}
+const ovRangeLabel = r => !r.from ? "Desde el principio" : fDMY.format(parse(r.from)).replace(/\./g, "") + " – " + fDMY.format(parse(r.to)).replace(/\./g, "");
+const ovDay = i => { if (!i.doneAt) return ""; const d = new Date(i.doneAt); return isNaN(d) ? "" : iso(d); };
+function ovData(){
+  const r = ovRange(), sel = new Set(ovState.projs.filter(p => projList().some(([id]) => id === p)));
+  const rows = [...items.entries()].filter(([,i]) => {
+    if (i.status !== "hecho" || isFixed(i)) return false;
+    if (sel.size && !sel.has(projOf(i))) return false;
+    const dd = ovDay(i);
+    if (!r.from) return true;
+    return dd && dd >= r.from && dd <= r.to;
+  }).sort((a,b) => (ovDay(b[1]) || "") < (ovDay(a[1]) || "") ? -1 : 1);
+  const order = projList().map(([id]) => id);
+  const byP = new Map();
+  for (const e of rows){ const pid = projOf(e[1]); if (!byP.has(pid)) byP.set(pid, []); byP.get(pid).push(e); }
+  const pids = [...byP.keys()].sort((a,b) => (isHitoP(a) - isHitoP(b)) || ((order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999)) || pName(a).localeCompare(pName(b), "es"));
+  const hitos = rows.filter(([,i]) => isHitoP(projOf(i))).length;
+  return {r, sel, rows, byP, pids, tasks: rows.length - hitos, hitos, imp: rows.filter(([,i]) => i.priority === "alta").length};
+}
+const ovMonths = list => { const m = new Map(); for (const e of list){ const k = ovDay(e[1]).slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
+const ovMonthLabel = k => k ? cap(fMon.format(new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1))) : "Sin fecha de cierre";
+
+function renderOverview(body){
+  const D = ovData();
+  $("listTitle").textContent = "Overview";
+  $("listSub").textContent = ovRangeLabel(D.r) + " · " + (D.sel.size ? [...D.sel].map(pName).join(", ") : "Todos los proyectos");
+  const setPer = k => { ovState.per = k; if (k === "custom" && !ovState.from){ const r = ovRange(); ovState.from = r.from; ovState.to = r.to; } ovSave(); renderList(); };
+  const togP = pid => { const s = new Set(ovState.projs); if (pid == null) s.clear(); else if (s.has(pid)) s.delete(pid); else s.add(pid); ovState.projs = [...s]; ovSave(); renderList(); };
+  const dIn = (k, lbl) => { const el = h("input",{type:"date",class:"inv-in ov-date","aria-label":lbl,value: ovRange()[k]}); el.addEventListener("change", () => { if (el.value){ ovState[k] = el.value; ovSave(); renderList(); } }); return el; };
+  const repBtn = h("button",{class:"btn2 primary",type:"button",disabled: D.rows.length ? null : true,onclick:async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Preparando informe…";
+    try {
+      const buf = await ovPdf(D);
+      const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "_").replace(/^_|_$/g, "");
+      const name = "Informe_" + (D.sel.size ? [...D.sel].map(p => slug(pName(p))).join("-") : "Organifly") + (D.r.from ? "_" + D.r.from + "_" + D.r.to : "") + ".pdf";
+      if (!downloads) toast("Esta vista no permite descargar archivos.");
+      else { try { await downloads.save({filename: name, data: new Blob([buf], {type:"application/pdf"})}); toast("Informe listo: " + name); } catch(err){ if (err && err.code !== "declined") toast("No se ha podido guardar el informe."); } }
+    } catch(err){ toast("No se ha podido generar el informe."); }
+    b.disabled = false; b.textContent = "Descargar informe (PDF)";
+  }}, "Descargar informe (PDF)");
+  $("progress").replaceChildren(repBtn);
+
+  body.append(h("div",{class:"ov-ctl"},
+    h("div",{class:"ov-lbl"}, "Periodo"),
+    h("div",{class:"ov-chips",role:"group","aria-label":"Periodo"}, OV_PERIODS.map(([k,l]) => h("button",{class:"ov-chip",type:"button","aria-pressed":String(ovState.per === k),onclick:() => setPer(k)}, l))),
+    ovState.per === "custom" ? h("div",{class:"ov-dates"}, dIn("from","Desde"), h("span",null,"→"), dIn("to","Hasta")) : null,
+    h("div",{class:"ov-lbl"}, "Proyectos"),
+    h("div",{class:"ov-chips",role:"group","aria-label":"Proyectos"},
+      h("button",{class:"ov-chip",type:"button","aria-pressed":String(!D.sel.size),onclick:() => togP(null)}, "Todos"),
+      projList().map(([pid, p]) => h("button",{class:"ov-chip",type:"button","aria-pressed":String(D.sel.has(pid)),style:"--pc:" + pColor(pid),onclick:() => togP(pid)}, h("i"), p.name || pName(pid))))));
+
+  const kpi = (n, l, c) => h("div",{class:"ov-kpi",style:"--sc:" + c}, h("b",null, n), h("span",null, l));
+  body.append(h("div",{class:"ov-kpis"},
+    kpi(D.tasks, D.tasks === 1 ? "tarea completada" : "tareas completadas", "var(--done)"),
+    kpi(D.hitos, D.hitos === 1 ? "hito cumplido" : "hitos cumplidos", "var(--c-violet)"),
+    kpi(D.imp, D.imp === 1 ? "importante" : "importantes", "var(--star)"),
+    kpi(D.pids.length, D.pids.length === 1 ? "proyecto" : "proyectos", "var(--c-blue)")));
+
+  if (!D.rows.length){ body.append(h("div",{class:"empty-state"}, h("b",null,"Nada cerrado en este periodo"), h("span",null,"Prueba con otra franja de tiempo u otros proyectos."))); return; }
+
+  if (D.pids.length > 1){
+    const max = Math.max(...D.pids.map(p => D.byP.get(p).length));
+    body.append(h("section",{class:"st-card",style:"--sc:var(--ink)"}, h("div",{class:"st-h"}, h("i"), h("h3",null,"Por proyecto")),
+      h("div",{class:"ov-bars"}, D.pids.map(pid => { const n = D.byP.get(pid).length;
+        return h("button",{class:"ov-bar",type:"button",style:"--pc:" + pColor(pid),onclick:() => { const el = document.getElementById("ov-" + pid); if (el) el.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"}); }},
+          h("span",{class:"ov-bn"}, pName(pid)), h("span",{class:"ov-bt"}, h("i",{style:"width:" + Math.max(4, Math.round(n / max * 100)) + "%"})), h("b",null, n)); }))));
+  }
+
+  for (const pid of D.pids){
+    const list = D.byP.get(pid), ck = "ov::" + pid, isCol = collapsed.has(ck);
+    const toggle = () => { if (collapsed.has(ck)) collapsed.delete(ck); else collapsed.add(ck); try { localStorage.setItem("ml-collapsed", JSON.stringify([...collapsed])); } catch(e){} renderList(); };
+    const sec = h("section",{class:"section ov-proj",id:"ov-" + pid,style:"--accent:" + pColor(pid)},
+      h("div",{class:"sec-head big" + (isCol ? " collapsed" : ""),role:"button",tabindex:"0","aria-expanded":String(!isCol),onclick:toggle,onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } }},
+        h("span",{class:"sec-chev",html:ICON.chev}), h("h2",null, pName(pid)), h("span",{class:"n"}, isHitoP(pid) ? plu(list.length, "hito", "hitos") : plu(list.length, "hecha", "hechas"))));
+    body.append(sec);
+    if (isCol) continue;
+    for (const [mk, ml] of ovMonths(list)){
+      sec.append(h("div",{class:"ov-month"}, ovMonthLabel(mk), h("span",null, ml.length)),
+        h("div",{class:"ov-list"}, ml.map(([id, i]) => h("button",{class:"ov-row",type:"button","aria-current":String(selected === id),onclick:() => { selected = id; render(); }},
+          h("span",{class:"ov-d mono"}, ovDate(i)),
+          h("span",{class:"ov-t"}, i.priority === "alta" ? h("span",{class:"ov-star",html:ICON.star.replace('<svg ','<svg fill="currentColor" '),"aria-label":"Importante"}) : null, i.title),
+          isHitoP(pid) ? null : h("span",{class:"ov-s"}, secOf(i))))));
+    }
+  }
+}
+
+/* Informe maquetado (jsPDF + Montserrat, como las facturas). El PDF va siempre sobre blanco: usa la paleta clara de :root */
+const OV_PDF_COL = {teal:"#1E8C7E", blue:"#2F6FE4", violet:"#7A52D8", orange:"#E06A2A", rose:"#D4456F", olive:"#6E8A2B", ink:"#16191D", muted:"#6B727C", faint:"#A2A8B0", line:"#E6E8EB", side:"#F4F5F7", done:"#2E9E68", star:"#E9A21B", brand:"#1F8FD6"};
+async function ovPdf(D){
+  if (!pdfLib){ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"); pdfLib = window.jspdf.jsPDF; }
+  if (!pdfFonts){ const f0 = {}; for (const f of ["Regular","Medium","SemiBold","Bold"]){ const r = await fetch("assets/Montserrat-" + f + ".ttf"); f0[f] = toB64(await r.arrayBuffer()); } pdfFonts = f0; }
+  const W = 595.28, H = 841.89, M = 48, CW = W - 2 * M;
+  const doc = new pdfLib({unit:"pt", format:"a4"});
+  for (const f of Object.keys(pdfFonts)){ doc.addFileToVFS("Montserrat-" + f + ".ttf", pdfFonts[f]); doc.addFont("Montserrat-" + f + ".ttf", "Mont" + f, "normal"); }
+  const rgb = c => [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)];
+  const pHex = pid => { const p = projects.get(pid); return OV_PDF_COL[p && COLORS.includes(p.color) ? p.color : "teal"]; };
+  const font = (f, sz, c) => { doc.setFont("Mont" + f, "normal"); doc.setFontSize(sz); doc.setTextColor(...rgb(c || OV_PDF_COL.ink)); };
+  const txt = (t, x, y, o) => doc.text(String(t), x, y, {baseline:"top", ...(o || {})});
+  const projTxt = D.sel.size ? [...D.sel].map(pName).join(" · ") : "Todos los proyectos";
+  let y = M;
+  const head = first => {
+    doc.setFillColor(...rgb(OV_PDF_COL.brand)); doc.rect(0, 0, W, 5, "F");
+    if (first) return;
+    font("SemiBold", 8, OV_PDF_COL.faint); txt("ORGANIFLY · INFORME DE ACTIVIDAD", M, 22, {charSpace: 1});
+    font("Regular", 8, OV_PDF_COL.faint); txt(ovRangeLabel(D.r), W - M, 22, {align:"right"});
+    y = 50;
+  };
+  const room = need => { if (y + need > H - 54){ doc.addPage("a4"); head(false); return true; } return false; };
+  head(true);
+  // Portada compacta
+  font("SemiBold", 8.5, OV_PDF_COL.brand); txt("ORGANIFLY · INFORME DE ACTIVIDAD", M, y, {charSpace: 1.2}); y += 22;
+  font("Bold", 26, OV_PDF_COL.ink); txt("Lo que se ha hecho", M, y); y += 36;
+  font("Medium", 11.5, OV_PDF_COL.ink); txt(ovRangeLabel(D.r), M, y); y += 17;
+  font("Regular", 10, OV_PDF_COL.muted);
+  for (const ln of doc.splitTextToSize(projTxt, CW)){ txt(ln, M, y); y += 14; }
+  font("Regular", 8.5, OV_PDF_COL.faint); txt("Generado el " + fDMY.format(new Date()).replace(/\./g, ""), M, y + 2); y += 26;
+  // Cifras
+  const kp = [[D.tasks, D.tasks === 1 ? "Tarea completada" : "Tareas completadas", OV_PDF_COL.done], [D.hitos, D.hitos === 1 ? "Hito cumplido" : "Hitos cumplidos", OV_PDF_COL.violet], [D.imp, D.imp === 1 ? "Importante" : "Importantes", OV_PDF_COL.star], [D.pids.length, D.pids.length === 1 ? "Proyecto" : "Proyectos", OV_PDF_COL.blue]];
+  const kw = (CW - 3 * 10) / 4;
+  kp.forEach(([n, l, c], k) => { const x = M + k * (kw + 10);
+    doc.setFillColor(...rgb(OV_PDF_COL.side)); doc.roundedRect(x, y, kw, 62, 8, 8, "F");
+    doc.setFillColor(...rgb(c)); doc.roundedRect(x + 12, y + 12, 14, 3, 1.5, 1.5, "F");
+    font("Bold", 22, OV_PDF_COL.ink); txt(String(n), x + 12, y + 21);
+    font("Medium", 8, OV_PDF_COL.muted); txt(l, x + 12, y + 47); });
+  y += 84;
+  // Reparto por proyecto
+  if (D.pids.length > 1){
+    font("Bold", 9, OV_PDF_COL.muted); txt("POR PROYECTO", M, y, {charSpace: 1}); y += 18;
+    const max = Math.max(...D.pids.map(p => D.byP.get(p).length)), lw = 150, bw = CW - lw - 40;
+    for (const pid of D.pids){ room(18); const n = D.byP.get(pid).length;
+      font("Medium", 9.5, OV_PDF_COL.ink); txt(doc.splitTextToSize(pName(pid), lw - 8)[0], M, y);
+      doc.setFillColor(...rgb(OV_PDF_COL.line)); doc.roundedRect(M + lw, y + 3, bw, 6, 3, 3, "F");
+      doc.setFillColor(...rgb(pHex(pid))); doc.roundedRect(M + lw, y + 3, Math.max(6, bw * n / max), 6, 3, 3, "F");
+      font("Bold", 9.5, OV_PDF_COL.ink); txt(String(n), W - M, y, {align:"right"}); y += 18; }
+    y += 14;
+  }
+  // Detalle: proyecto → mes → tareas
+  const dateW = 50, secW = 120;
+  for (const pid of D.pids){
+    const list = D.byP.get(pid), hito = isHitoP(pid), titleW = CW - dateW - (hito ? 0 : secW) - 10;
+    room(80);
+    doc.setFillColor(...rgb(pHex(pid))); doc.roundedRect(M, y, 4, 20, 2, 2, "F");
+    font("Bold", 14, OV_PDF_COL.ink); txt(pName(pid), M + 12, y + 2);
+    font("SemiBold", 9, pHex(pid)); txt(hito ? plu(list.length, "hito cumplido", "hitos cumplidos") : plu(list.length, "tarea completada", "tareas completadas"), W - M, y + 6, {align:"right"});
+    y += 32;
+    for (const [mk, ml] of ovMonths(list)){
+      room(40);
+      font("Bold", 8.5, OV_PDF_COL.muted); txt(ovMonthLabel(mk).toUpperCase() + "  ·  " + ml.length, M, y, {charSpace: .8}); y += 15;
+      doc.setDrawColor(...rgb(OV_PDF_COL.line)); doc.setLineWidth(.6); doc.line(M, y, W - M, y); y += 6;
+      for (const [, i] of ml){
+        const imp = i.priority === "alta", tx = M + dateW + (imp ? 11 : 0);
+        font("Medium", 9.5); const lines = doc.splitTextToSize(String(i.title || ""), titleW - (imp ? 11 : 0));
+        const rh = Math.max(1, lines.length) * 12.5 + 8;
+        if (room(rh)){ font("Bold", 8, OV_PDF_COL.faint); txt(pName(pid) + " · " + ovMonthLabel(mk) + " (sigue)", M, y); y += 16; }
+        font("Regular", 8.5, OV_PDF_COL.muted); txt(ovDate(i), M, y + 1);
+        if (imp){ doc.setFillColor(...rgb(OV_PDF_COL.star)); doc.circle(M + dateW + 3, y + 5.5, 2.6, "F"); }
+        font("Medium", 9.5, OV_PDF_COL.ink); lines.forEach((ln, k) => txt(ln, tx, y + k * 12.5));
+        if (!hito){ font("Regular", 8, OV_PDF_COL.muted); txt(doc.splitTextToSize(secOf(i), secW)[0], W - M, y + 1, {align:"right"}); }
+        y += rh - 4;
+        doc.setDrawColor(...rgb(OV_PDF_COL.line)); doc.setLineWidth(.4); doc.line(M + dateW, y, W - M, y); y += 5;
+      }
+      y += 10;
+    }
+    y += 10;
+  }
+  // Pie con número de página
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++){ doc.setPage(p);
+    font("Regular", 7.5, OV_PDF_COL.faint); txt("Organifly", M, H - 32); txt(p + " / " + n, W - M, H - 32, {align:"right"}); }
+  return doc.output("arraybuffer");
+}
+
 function renderList(){
   if (view === "catalogo"){ view = "hoy"; try { localStorage.setItem("ml-view","hoy"); } catch(e){} }
   const body = $("listBody"); body.replaceChildren();
@@ -6952,6 +7179,7 @@ function renderList(){
   document.querySelector(".adder").hidden = false;
   $("addTime").hidden = view !== "calendario";
   if (view.startsWith("per:")){ renderPerson(body, view.slice(4)); return; }
+  if (view === "overview"){ document.documentElement.style.setProperty("--accent", "var(--brand)"); $("progress").replaceChildren(); document.querySelector(".adder").hidden = true; renderOverview(body); return; }
   if (["compras","notas","facturas","finanzas","email","estadisticas","deporte","suenos","cumples"].includes(view) || view.startsWith("g:") || view.startsWith("x:")){
     const acc = {compras:"var(--c-orange)", notas:"var(--c-olive)", facturas:"var(--ink)", finanzas:"var(--done)", email:"var(--c-blue)", estadisticas:"var(--c-violet)", deporte:"var(--c-orange)", suenos:"#7C5CE0", cumples:"var(--c-rose)"}[view] || "var(--c-rose)";
     document.documentElement.style.setProperty("--accent", acc);
