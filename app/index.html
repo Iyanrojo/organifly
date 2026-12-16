@@ -6984,10 +6984,10 @@ let ovState = {per:"2m", from:"", to:"", projs:[]};
 try { const s = JSON.parse(localStorage.getItem("ml-overview") || "null"); if (s && typeof s === "object") ovState = {...ovState, ...s, projs: Array.isArray(s.projs) ? s.projs : []}; } catch(e){}
 const ovSave = () => { try { localStorage.setItem("ml-overview", JSON.stringify(ovState)); } catch(e){} };
 const isHitoP = pid => pid === "hitos" || uniKind(pid, projects.get(pid)) === "brujula";
-const fDMY = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric"});
-const fMon = new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"});
-const fDM = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short"});
-const ovDate = i => i.doneAt ? fDM.format(new Date(i.doneAt)).replace(/\./g, "") : "—";
+const ovFDMY = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric"});
+const ovFMon = new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric"});
+const ovFDM = new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short"});
+const ovDate = i => i.doneAt ? ovFDM.format(new Date(i.doneAt)).replace(/\./g, "") : "—";
 function ovRange(){
   const d = new Date(), y = d.getFullYear(), m = d.getMonth();
   switch (ovState.per){
@@ -7001,7 +7001,7 @@ function ovRange(){
     default: return {from: "", to: ""};
   }
 }
-const ovRangeLabel = r => !r.from ? "Desde el principio" : fDMY.format(parse(r.from)).replace(/\./g, "") + " – " + fDMY.format(parse(r.to)).replace(/\./g, "");
+const ovRangeLabel = r => !r.from ? "Desde el principio" : ovFDMY.format(parse(r.from)).replace(/\./g, "") + " – " + ovFDMY.format(parse(r.to)).replace(/\./g, "");
 const ovDay = i => { if (!i.doneAt) return ""; const d = new Date(i.doneAt); return isNaN(d) ? "" : iso(d); };
 function ovData(){
   const r = ovRange(), sel = new Set(ovState.projs.filter(p => projList().some(([id]) => id === p)));
@@ -7020,7 +7020,7 @@ function ovData(){
   return {r, sel, rows, byP, pids, tasks: rows.length - hitos, hitos, imp: rows.filter(([,i]) => i.priority === "alta").length};
 }
 const ovMonths = list => { const m = new Map(); for (const e of list){ const k = ovDay(e[1]).slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(e); } return m; };
-const ovMonthLabel = k => k ? cap(fMon.format(new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1))) : "Sin fecha de cierre";
+const ovMonthLabel = k => k ? cap(ovFMon.format(new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1))) : "Sin fecha de cierre";
 
 function renderOverview(body){
   const D = ovData();
@@ -7115,7 +7115,7 @@ async function ovPdf(D){
   font("Medium", 11.5, OV_PDF_COL.ink); txt(ovRangeLabel(D.r), M, y); y += 17;
   font("Regular", 10, OV_PDF_COL.muted);
   for (const ln of doc.splitTextToSize(projTxt, CW)){ txt(ln, M, y); y += 14; }
-  font("Regular", 8.5, OV_PDF_COL.faint); txt("Generado el " + fDMY.format(new Date()).replace(/\./g, ""), M, y + 2); y += 26;
+  font("Regular", 8.5, OV_PDF_COL.faint); txt("Generado el " + ovFDMY.format(new Date()).replace(/\./g, ""), M, y + 2); y += 26;
   // Cifras
   const kp = [[D.tasks, D.tasks === 1 ? "Tarea completada" : "Tareas completadas", OV_PDF_COL.done], [D.hitos, D.hitos === 1 ? "Hito cumplido" : "Hitos cumplidos", OV_PDF_COL.violet], [D.imp, D.imp === 1 ? "Importante" : "Importantes", OV_PDF_COL.star], [D.pids.length, D.pids.length === 1 ? "Proyecto" : "Proyectos", OV_PDF_COL.blue]];
   const kw = (CW - 3 * 10) / 4;
